@@ -7,3 +7,5 @@ dependencies:
   - pip
   - pip:
       - PyQt6>=6.0
+      - h5py>=3.0
+      - coolprop >= 6.4.1
