@@ -14,7 +14,7 @@
         "U_min": 0,
         "U_max": 10
     },
-    "accuracy": "±0.25% FS",
+    "accuracy": "0.0025",
     "supply_voltage": "12-30V DC",
     "operating_temperature": {
         "min": -40,
