@@ -1,7 +1,7 @@
 {
     "model": "PX309-015G10V",
     "manufacturer": "Omega Engineering",
-    "type": "Pressure Sensor",
+    "type": "Pressure",
     "measurement_range": {
         "min": 0,
         "max": 15,

@@ -1,15 +1,19 @@
 import nidaqmx
+import numpy as np
+
 from nidaqmx.constants import AcquisitionType, TerminalConfiguration
 
 from datetime import datetime
 
 class Experiment():
-    def __init__(self, name, daqmx_device, temperature=20, ambient_pressure=101325):
+    def __init__(self, name, daqmx_device, daqmx_device_name, temperature=20, ambient_pressure=101325):
         self.name = name
         self.date = datetime.now().isoformat()
         self.temperature = temperature
         self.ambient_pressure = ambient_pressure
         self.daqmx_device = daqmx_device
+        self.daqmx_device_name = daqmx_device_name
+        self.filename = f'output/{self.name.replace(" ", "_")}_{self.date.replace(":","-")}.h5'
 
     def set_sampling_parameters(self, sampling_rate=1000, sampling_time=10):
         self.sampling_rate = sampling_rate
@@ -24,8 +28,8 @@ class Experiment():
         # Placeholder for data acquisition logic
         # This method should interface with the DAQ device to acquire data from the specified channels
         with nidaqmx.Task() as task:
-            for channel in channels:
-                task.ai_channels.add_ai_voltage_chan(f"{self.daqmx_device}/{channel['channel']}", name_to_assign_to_channel=channel.get('name', ''),
+            for name, channel in channels.items():
+                task.ai_channels.add_ai_voltage_chan(f"{self.daqmx_device}/{channel['channel']}", name_to_assign_to_channel=name,
                                                       terminal_config=TerminalConfiguration.RSE)
 
             samples = self.sampling_rate * self.sampling_time
@@ -34,4 +38,7 @@ class Experiment():
 
             data = task.read(number_of_samples_per_channel=samples)
 
-        return data
+        return np.array(data)
+    
+    def change_filename(self, filename):
+        self.filename = f'output/{filename}.h5'

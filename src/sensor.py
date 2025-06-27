@@ -16,6 +16,7 @@ class Sensor():
         self.manufacturer = sensor_data['manufacturer']
         self.type = sensor_data['type']
         self.calibration_date = calibration['calibration_date']
+        self.serialnumber = serialnumber
 
         # sensor data
         self.U_min = sensor_data['output_signal']['U_min']
