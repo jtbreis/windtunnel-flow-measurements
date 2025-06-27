@@ -1,4 +1,4 @@
-name: flowspeed-measurement
+name: data-acquisition
 channels:
   - conda-forge
   - defaults
