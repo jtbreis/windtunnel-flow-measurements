@@ -1,14 +1,14 @@
-from src.experiment import Experiment
-from src.h5writer import write_position, create_file
+from data_acquisition.experiment import Experiment
+from data_acquisition.h5writer import write_position, create_file
 
-from traverse_control.src.traverse import Traverse
-from traverse_control.src.load_pattern import load_pattern
+from traverse_controller.traverse import Traverse
+from traverse_controller.load_pattern import load_pattern
 
 experiment_name = "Wind Tunnel Flow Speed Measurement"
 experiment_comment = "Measurement of flow speed"
 
 # Measurement parameters
-daqmx_device_name = 'NI USB-6001'  # Replace with your actual device name
+daqmx_device_name = 'NI PCI-6031E'  # Replace with your actual device name
 sampling_rate = 1000    # in Hz
 sampling_time = 10      # in sec
 

@@ -1,0 +1,10 @@
+name: traverse-control
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pyserial
+  - pip
+  - pip:
+      # Add pip-only packages here if needed
