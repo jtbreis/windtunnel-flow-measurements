@@ -38,6 +38,7 @@ class Experiment():
 
             data = task.read(number_of_samples_per_channel=samples)
 
+        print("Data acquisition complete.")    
         return np.array(data)
     
     def change_filename(self, filename):

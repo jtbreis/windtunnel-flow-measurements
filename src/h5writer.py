@@ -1,13 +1,29 @@
 import h5py
 from src.sensor import Sensor
 
+def create_file(experiment):
+    file = h5py.File(experiment.filename, 'w')
+    write_metadata(file, experiment)
+    return file
+
 def write_file(experiment, channels, data):
-    with h5py.File(experiment.filename, 'w') as f:
-        write_metadata(f, experiment)
+    file = create_file(experiment, channels)
+    with file:
         i = 0
         for channel_name, channel_info in channels.items():
             sensor = Sensor(type=channel_info['type'], name=channel_info['sensor'], serialnumber=channel_info['serialnumber'])
-            write_channel(f, channel_name, sensor, raw_data=data[i])
+            write_channel(file, channel_name, sensor, raw_data=data[i])
+            i += 1
+
+def write_position(file, position, channels, data):
+    grp = file.create_group('Position')
+    grp.attrs['X'] = position.x
+    grp.attrs['Y'] = position.y
+    grp.attrs['Z'] = position.z
+
+    for channel_name, channel_info in channels.items():
+            sensor = Sensor(type=channel_info['type'], name=channel_info['sensor'], serialnumber=channel_info['serialnumber'])
+            write_channel(file, channel_name, sensor, raw_data=data[i])
             i += 1
 
 def write_metadata(file, experiment):
