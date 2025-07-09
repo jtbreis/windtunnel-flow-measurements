@@ -1,0 +1,3 @@
+[submodule "traverse_controller"]
+	path = traverse_controller
+	url = git@gitlab.cs.washington.edu:multiphase-and-cardiovascular-flow-lab/traverse_controller.git
