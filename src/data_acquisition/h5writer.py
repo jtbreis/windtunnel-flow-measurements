@@ -1,5 +1,5 @@
 import h5py
-from src.sensor import Sensor
+from sensor import Sensor
 
 def create_file(experiment):
     file = h5py.File(experiment.filename, 'w')
