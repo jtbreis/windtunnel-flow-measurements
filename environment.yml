@@ -1,4 +1,4 @@
-name: data-acquisition
+name: experiments
 channels:
   - conda-forge
   - defaults
@@ -6,7 +6,5 @@ dependencies:
   - python=3.12
   - pip
   - pip:
-      - h5py>=3.11
-      - coolprop>=6.4.2
-      - nidaqmx
-      - pyserial
+      - -e ./packages/data_acquisition
+      - -e ./packages/traverse_controller

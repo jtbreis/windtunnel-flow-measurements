@@ -1,8 +1,8 @@
-from data_acquisition.experiment import Experiment
-from data_acquisition.h5writer import write_position, create_file
+from data_acquisition import Experiment
+from data_acquisition  import write_position, create_file
 
-from traverse_controller.traverse import Traverse
-from traverse_controller.load_pattern import load_pattern
+from traverse_controller import Traverse
+from traverse_controller import load_pattern
 
 experiment_name = "Wind Tunnel Flow Speed Measurement"
 experiment_comment = "Measurement of flow speed"
