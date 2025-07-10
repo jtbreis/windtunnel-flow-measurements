@@ -4,13 +4,16 @@ from data_acquisition  import write_position, create_file
 from traverse_controller import Traverse
 from traverse_controller import load_pattern
 
+import time
+import numpy as np
+
 experiment_name = "Wind Tunnel Flow Speed Measurement"
 experiment_comment = "Measurement of flow speed"
 
 # Measurement parameters
 daqmx_device_name = 'NI PCI-6031E'  # Replace with your actual device name
 sampling_rate = 1000    # in Hz
-sampling_time = 10      # in sec
+sampling_time = 1      # in sec
 
 # Ambient conditions
 temperature = 20            # in K
@@ -45,19 +48,18 @@ if __name__ == "__main__":
 
     traverse = Traverse(axis='X', stepspersec=1000, pitch=2.5, stepsperrev=400)
     traverse.init_serial(port='COM4', baudrate=9600, timeout=1)
-    traverse.home_axis()
+    traverse.home_axis(wait=1)
 
     measurement_points = load_pattern(pattern)
 
     for point in measurement_points:
-        traverse.move_to(x=point[0], y=point[1])
+        traverse.move_to(x=point)
         position = traverse.get_position()
         print(f"Measuring at position: {position}")
 
         # Acquire data from the specified channels
         data = experiment.acquire_data(channels)
-
         # Write position and data to file
-        write_position(file=file, position=point, channels=channels, data=data)
+        write_position(file=file, position=position, channels=channels, data=data)
 
         print(f"Progress: {point} / {measurement_points[-1]} - {len(measurement_points)} points measured.")
