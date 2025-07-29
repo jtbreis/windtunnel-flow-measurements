@@ -5,6 +5,7 @@ channels:
 dependencies:
   - python=3.12
   - pip
+  - coolprop
   - pip:
       - -e ./packages/data_acquisition
       - -e ./packages/traverse_controller

@@ -1,0 +1,28 @@
+{
+    "model": "PX653-0.1D5V",
+    "manufacturer": "Omega Engineering",
+    "type": "Pressure",
+    "measurement_range": {
+        "min": 0,
+        "max": 25,
+        "unit": "Pa"
+    },
+    "output_signal": {
+        "type": "Voltage",
+        "range": "1-5V",
+        "resistor": "None",
+        "U_min": 1,
+        "U_max": 5
+    },
+    "accuracy": "0.003",
+    "supply_voltage": "12-30V DC",
+    "operating_temperature": {
+        "min": -29,
+        "max": 72,
+        "unit": "°C"
+    },
+    "connection_type": "Wired",
+    "media_compatibility": "Liquids and gases compatible with 316L stainless steel",
+    "enclosure_rating": "IP65",
+    "response_time": "250 ms"
+}
