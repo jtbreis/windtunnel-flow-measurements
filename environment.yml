@@ -1,12 +1,11 @@
-name: flowspeed-measurement
+name: experiments
 channels:
-  - defaults
   - conda-forge
+  - defaults
 dependencies:
-  - python=3.11
+  - python=3.12
   - pip
+  - coolprop
   - pip:
-      - PyQt6>=6.0
-      - h5py>=3.0
-      - coolprop >= 6.4.1
-      - nidaqmx
+      - -e ./packages/data_acquisition
+      - -e ./packages/traverse_controller

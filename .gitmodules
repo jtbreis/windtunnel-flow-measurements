@@ -1,0 +1,6 @@
+[submodule "packages/data_acquisition"]
+	path = packages/data_acquisition
+	url = git@gitlab.cs.washington.edu:multiphase-and-cardiovascular-flow-lab/data_acquisition.git
+[submodule "packages/traverse_controller"]
+	path = packages/traverse_controller
+	url = git@gitlab.cs.washington.edu:multiphase-and-cardiovascular-flow-lab/traverse_controller.git
