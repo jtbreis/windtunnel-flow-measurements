@@ -1,5 +1,5 @@
 from data_acquisition import Experiment
-from data_acquisition  import write_position, create_file
+from data_acquisition  import write_run, create_file
 
 import time
 import numpy as np
@@ -39,6 +39,18 @@ channels = {
     }
 }
 
+measurement_points = [
+    'Q=900lpm, fans=15.2A',
+    'Q=800lpm, fans=15.2A',
+    'Q=700lpm, fans=15.2A',
+    'Q=600lpm, fans=15.2A',
+    'Q=500lpm, fans=15.2A',
+    'Q=400lpm, fans=15.2A',
+    'Q=300lpm, fans=15.2A',
+    'Q=200lpm, fans=15.2A',
+    'Q=0lpm, fans=15.2A'
+]
+
 def velocity(pressure):
     rho = CP.PropsSI('D', 'T', temperature, 'P', ambient_pressure, 'Air')
     U = np.sign(pressure) * np.sqrt(2*np.abs(pressure) / rho)
@@ -51,15 +63,16 @@ if __name__ == "__main__":
 
     file = create_file(experiment)
 
-
-
     position = {'X': 0, 'Y': 0, 'Z': 0}
     print(f"Measuring at position: {position}")
 
-    # Acquire data from the specified channels
-    data = experiment.acquire_data(channels)
-    time.sleep(sampling_time)
-    # Write position and data to file
-    write_position(file=file, position=position, channels=channels, data=data, derived_quantity='Velocity in ms-1', process_data_func=velocity)
+    for measurement_point in measurement_points:
+        print(f"Set windtunnel to operating conditions: {measurement_point}")
+        input("Press Enter to continue...")
+        # Acquire data from the specified channels
+        data = experiment.acquire_data(channels)
+        time.sleep(sampling_time)
+        # Write position and data to file
+        write_run(file=file, runname=measurement_point, channels=channels, data=data, derived_quantity='Velocity in ms-1', process_data_func=velocity)
 
-    print(f"Progress: {point} / {measurement_points[-1]} - {len(measurement_points)} points measured.")
+        print(f"Progress: {measurement_point} / {measurement_points[-1]} - {len(measurement_points)} points collected.")
