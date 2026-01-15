@@ -10,16 +10,16 @@ import numpy as np
 import CoolProp.CoolProp as CP
 
 experiment_name = "Wind Tunnel Flow Speed Measurement"
-experiment_comment = "Reference with injectors - 2 - U = 30.2V, I = 14.4A, Q=800LPM, p=44psi, compressor=normal, X0=53.34mm, X=Y, injector=rows 6 half, 7-9 blocked"
+experiment_comment = "Reference with injectors - 2 - U = 30.2V, I = 14.4A, Q=450LPM, p=18psi, compressor=normal, X0=34.5mm, X=Y, injector=rows 5 half, 6-9 blocked"
 
 # Measurement parameters
 daqmx_device_name = 'NI PCI-6031E'  # Replace with your actual device name
 sampling_rate = 400    # in Hz
-sampling_time = 20      # in sec
+sampling_time = 30      # in sec
 
 # Ambient conditions
-temperature = 295            # in K
-ambient_pressure = 101710   # in Pa
+temperature = 291            # in K
+ambient_pressure = 101596   # in Pa
 
 daqmx_device = 'dev1'  # Replace with your actual device name
 
@@ -35,9 +35,9 @@ channels = {
 
 pattern = {
     'linear': {
-        'start': 400,
-        'end': 500,
-        'step': 20
+        'start': 500,
+        'end': 501,
+        'step': 1
     }
 }
 
@@ -54,7 +54,7 @@ if __name__ == "__main__":
     file = create_file(experiment)
 
     traverse = Traverse(axis='X', stepspersec=1000, pitch=2.5, stepsperrev=400)
-    traverse.init_serial(port='COM4', baudrate=9600, timeout=1)
+    traverse.init_serial(port='COM6', baudrate=9600, timeout=1)
     traverse.home_axis(wait=1)
 
     measurement_points = load_pattern(pattern)
@@ -62,6 +62,7 @@ if __name__ == "__main__":
     for point in measurement_points:
         traverse.move_to(x=point)
         position = traverse.get_position()
+        # position = {'X': point, 'Y': 0, 'Z': 0}
         print(f"Measuring at position: {position}")
 
         # Acquire data from the specified channels
