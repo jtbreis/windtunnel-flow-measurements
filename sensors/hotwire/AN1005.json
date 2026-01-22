@@ -1,0 +1,28 @@
+{
+    "model": "CX4 - CXLdp Series",
+    "manufacturer": "Ashcroft",
+    "type": "Hotwire",
+    "measurement_range": {
+        "min": -10,
+        "max": 10,
+        "unit": "V"
+    },
+    "output_signal": {
+        "type": "Voltage",
+        "range": "4-20mA",
+        "resistor": "449 Ohm",
+        "U_min": 1.796,
+        "U_max": 8.98
+    },
+    "accuracy": "",
+    "supply_voltage": "",
+    "operating_temperature": {
+        "min": -17,
+        "max": 71,
+        "unit": "°C"
+    },
+    "connection_type": "Wired",
+    "media_compatibility": "Liquids and gases compatible with 316L stainless steel",
+    "enclosure_rating": "IP65",
+    "response_time": "250 ms"
+}
