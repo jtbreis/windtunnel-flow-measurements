@@ -6,17 +6,17 @@ import numpy as np
 
 import CoolProp.CoolProp as CP
 
-experiment_name = "Hot-Wire Calibration with Pitot"
-experiment_comment = "Hot-Wire Calibration with Pitot"
+experiment_name = "New Diffuser Hot-Wire Calibration with Pitot"
+experiment_comment = "3 Hot-Wire Calibration with Pitot"
 
 # Measurement parameters
 daqmx_device_name = 'NI PCI-6031E'  # Replace with your actual device name
-sampling_rate = 6000    # in Hz
-sampling_time = 1      # in sec
+sampling_rate = 1000    # in Hz
+sampling_time = 10      # in sec
 
 # Ambient conditions
 temperature = 291            # in K
-ambient_pressure = 101596   # in Pa
+ambient_pressure = 101493   # in Pa
 
 daqmx_device = 'dev1'  # Replace with your actual device name
 
@@ -36,19 +36,33 @@ channels = {
         'serialnumber': 'XXXXXXXXX',
         'Overheat Ratio': '1.6',
         'Measurement Resistance': '6.5'
+        }
     }
-}
 
 measurement_points = [
-    'Q=900lpm, fans=15.2A',
-    'Q=800lpm, fans=15.2A',
-    'Q=700lpm, fans=15.2A',
-    'Q=600lpm, fans=15.2A',
-    'Q=500lpm, fans=15.2A',
-    'Q=400lpm, fans=15.2A',
-    'Q=300lpm, fans=15.2A',
-    'Q=200lpm, fans=15.2A',
-    'Q=0lpm, fans=15.2A'
+    'fans=6V',
+    'fans=7V',
+    'fans=8V',
+    'fans=9V',
+    'fans=10V',
+    'fans=11V',
+    # 'fans=12V',
+    # 'fans=13V',
+    # 'fans=14V',
+    # 'fans=15V',
+    # 'fans=16V',
+    # 'fans=17V',
+    # 'fans=18V',
+    # 'fans=19V',
+    # 'fans=20V',
+    # 'fans=21V',
+    # 'fans=22V',
+    # 'fans=23V',
+    # 'fans=24V',
+    # 'fans=25V',
+    # 'fans=26V',
+    # 'fans=27V',
+    # 'fans=28V',
 ]
 
 def velocity(pressure):
