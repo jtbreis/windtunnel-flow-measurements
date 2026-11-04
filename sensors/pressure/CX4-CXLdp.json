@@ -10,9 +10,9 @@
     "output_signal": {
         "type": "Current",
         "range": "4-20mA",
-        "resistor": "449 Ohm",
-        "U_min": 1.796,
-        "U_max": 8.98
+        "resistor": "467 Ohm",
+        "U_min": 1.868,
+        "U_max": 9.34
     },
     "accuracy": "0.004",
     "supply_voltage": "12-30V DC",
