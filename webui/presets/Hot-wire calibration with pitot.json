@@ -1,0 +1,79 @@
+{
+  "mode": "simulation",
+  "daqmx_device": "dev1",
+  "daqmx_device_name": "NI PCI-6031E",
+  "live_rate": 20,
+  "temperature": 291,
+  "name": "New Diffuser Hot-Wire Calibration with Pitot",
+  "comment": "3 Hot-Wire Calibration with Pitot",
+  "sampling_rate": 1000,
+  "sampling_time": 10,
+  "ambient_pressure": 101493,
+  "channels": [
+    {
+      "name": "pressure_1",
+      "channel": "ai0",
+      "type": "pressure",
+      "sensor": "PX653-0p1D5V",
+      "serialnumber": "X12420046",
+      "terminal_config": "RSE",
+      "velocity": true
+    },
+    {
+      "name": "hot-wire",
+      "channel": "ai1",
+      "type": "hotwire",
+      "sensor": "AN1005",
+      "serialnumber": "XXXXXXXXX",
+      "terminal_config": "RSE",
+      "velocity": false,
+      "overheat_ratio": "1.6",
+      "measurement_resistance": "6.5"
+    }
+  ],
+  "use_traverse": false,
+  "traverse": {
+    "axis": "X",
+    "port": "COM6",
+    "baudrate": 9600,
+    "stepspersec": 1000,
+    "pitch": 2.5,
+    "stepsperrev": 400,
+    "home_first": true,
+    "home_wait": 20,
+    "settle_time": 1
+  },
+  "pause_each": true,
+  "points": [
+    {
+      "label": "fans=6V",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "fans=7V",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "fans=8V",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "fans=9V",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "fans=10V",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "fans=11V",
+      "x": 0,
+      "y": 0
+    }
+  ]
+}

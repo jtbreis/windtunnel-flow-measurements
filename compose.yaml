@@ -1,0 +1,16 @@
+services:
+  webui:
+    build: .
+    # Only reachable from this computer. Anyone who can open the page can move the traverse,
+    # so change this to "8080:8080" only on a network you trust.
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    environment:
+      BRIDGE_URL: ${BRIDGE_URL:-http://host.docker.internal:18765}
+      TZ: ${TZ:-America/Los_Angeles}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./output:/app/output
+      - ./sensors:/app/sensors:ro
+      - ./webui/presets:/app/webui/presets
+    init: true
+    restart: unless-stopped

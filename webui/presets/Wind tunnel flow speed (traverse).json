@@ -1,0 +1,293 @@
+{
+  "mode": "simulation",
+  "daqmx_device": "dev1",
+  "daqmx_device_name": "NI PCI-6031E",
+  "live_rate": 20,
+  "temperature": 291,
+  "name": "Wind Tunnel Flow Speed Measurement",
+  "comment": "",
+  "sampling_rate": 400,
+  "sampling_time": 30,
+  "ambient_pressure": 101596,
+  "channels": [
+    {
+      "name": "pressure_1",
+      "channel": "ai0",
+      "type": "pressure",
+      "sensor": "PX653-0p1D5V",
+      "serialnumber": "X12420046",
+      "terminal_config": "RSE",
+      "velocity": true
+    }
+  ],
+  "use_traverse": true,
+  "traverse": {
+    "axis": "X",
+    "port": "COM6",
+    "baudrate": 9600,
+    "stepspersec": 1000,
+    "pitch": 2.5,
+    "stepsperrev": 400,
+    "home_first": true,
+    "home_wait": 20,
+    "settle_time": 1
+  },
+  "pause_each": false,
+  "points": [
+    {
+      "label": "",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 10,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 20,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 30,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 40,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 50,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 60,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 70,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 80,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 90,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 100,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 110,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 120,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 130,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 140,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 150,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 160,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 170,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 180,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 190,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 200,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 210,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 220,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 230,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 240,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 250,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 260,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 270,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 280,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 290,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 300,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 310,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 320,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 330,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 340,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 350,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 360,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 370,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 380,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 390,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 400,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 410,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 420,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 430,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 440,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 450,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 460,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 470,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 480,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 490,
+      "y": 0
+    },
+    {
+      "label": "",
+      "x": 500,
+      "y": 0
+    }
+  ]
+}

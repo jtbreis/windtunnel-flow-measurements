@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind tunnel measurements</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Wind tunnel measurements</h1>
+  <fieldset class="switch" aria-label="Signal source">
+    <label><input type="radio" name="mode" value="simulation" checked><span>Simulation</span></label>
+    <label><input type="radio" name="mode" value="hardware"><span>Lab hardware</span></label>
+  </fieldset>
+  <p id="hardware" role="status"></p>
+</header>
+
+<main>
+<form id="setup" autocomplete="off" novalidate>
+  <section class="presets">
+    <label>Preset <select id="preset"></select></label>
+    <button type="button" id="preset-save">Save as…</button>
+    <button type="button" id="preset-delete">Delete</button>
+  </section>
+
+  <section>
+    <h2>Experiment</h2>
+    <label>Name <input data-key="name" required></label>
+    <label>Comment <textarea data-key="comment" rows="2" placeholder="Fan setting, injectors, anything worth finding later"></textarea></label>
+    <div class="row">
+      <label>Temperature (K) <input data-key="temperature" type="number" step="0.1"><small id="celsius"></small></label>
+      <label>Ambient pressure (Pa) <input data-key="ambient_pressure" type="number" step="1"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Acquisition</h2>
+    <div class="row">
+      <label>DAQ device <input data-key="daqmx_device_name" list="daq-models"></label>
+      <label>NI-DAQmx name <input data-key="daqmx_device" list="daq-names"></label>
+    </div>
+    <div class="row">
+      <label>Sampling rate (Hz) <input data-key="sampling_rate" type="number" min="1" step="1"></label>
+      <label>Time per point (s) <input data-key="sampling_time" type="number" min="0.1" step="0.1"></label>
+      <label>Live view rate (Hz) <select data-key="live_rate"><option>5</option><option>10</option><option>20</option><option>50</option></select></label>
+    </div>
+    <p class="hint">The live view is averaged down to its own rate. Files always contain the full sampling rate.</p>
+  </section>
+
+  <section>
+    <h2>Sensors</h2>
+    <div id="channels"></div>
+    <button type="button" id="add-channel">Add sensor</button>
+  </section>
+
+  <section>
+    <h2>Traverse</h2>
+    <label class="check"><input data-key="use_traverse" type="checkbox"> Use the traverse</label>
+    <div id="traverse">
+      <div class="row">
+        <label>Axis <select data-key="traverse.axis"><option>X</option><option>Y</option><option>XY</option></select></label>
+        <label>Serial port <input data-key="traverse.port" list="ports"></label>
+        <label>Settling time (s) <input data-key="traverse.settle_time" type="number" min="0" step="0.5"></label>
+      </div>
+      <label class="check"><input data-key="traverse.home_first" type="checkbox"> Home before recording</label>
+      <details>
+        <summary>Motor settings</summary>
+        <div class="row">
+          <label>Speed (steps/s) <input data-key="traverse.stepspersec" type="number" min="1"></label>
+          <label>Steps per turn <input data-key="traverse.stepsperrev" type="number" min="1"></label>
+          <label>Pitch (mm) <input data-key="traverse.pitch" type="number" min="0.1" step="0.1"></label>
+        </div>
+        <div class="row">
+          <label>Baud rate <input data-key="traverse.baudrate" type="number"></label>
+          <label>Homing wait (s) <input data-key="traverse.home_wait" type="number" min="0"></label>
+        </div>
+        <p class="hint" id="homing-hint"></p>
+      </details>
+      <div class="manual">
+        <span id="position">Position unknown</span>
+        <button type="button" data-traverse="home">Home</button>
+        <button type="button" data-traverse="zero">Set as zero</button>
+        <label class="axis-x">X <input id="goto-x" type="number" value="0" aria-label="Go to X in mm"></label>
+        <label class="axis-y">Y <input id="goto-y" type="number" value="0" aria-label="Go to Y in mm"></label>
+        <button type="button" data-traverse="move">Move</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Measurement points <span id="point-count"></span></h2>
+    <div id="generator">
+      <div class="row axis-x"><label>X from <input id="x0" type="number" value="0"></label><label>to <input id="x1" type="number" value="100"></label><label>step (mm) <input id="dx" type="number" value="10" min="0"></label></div>
+      <div class="row axis-y"><label>Y from <input id="y0" type="number" value="0"></label><label>to <input id="y1" type="number" value="100"></label><label>step (mm) <input id="dy" type="number" value="10" min="0"></label></div>
+    </div>
+    <div id="series" class="row">
+      <label>Fans from (V) <input id="f0" type="number" value="6"></label><label>to <input id="f1" type="number" value="11"></label><label>step <input id="df" type="number" value="1" min="0"></label>
+    </div>
+    <div class="buttons">
+      <button type="button" id="replace-points">Replace list</button>
+      <button type="button" id="append-points">Add to list</button>
+      <button type="button" id="add-point">Add one point</button>
+      <button type="button" id="clear-points">Clear</button>
+    </div>
+    <div class="scroll"><table id="points"><thead></thead><tbody></tbody></table></div>
+    <label class="check"><input data-key="pause_each" type="checkbox"> Wait for me before each point</label>
+  </section>
+</form>
+
+<div id="run">
+  <section class="control">
+    <div class="status"><span id="badge"></span><p id="message" role="status"></p></div>
+    <progress id="progress" max="1" value="0" aria-label="Measurement progress"></progress>
+    <p class="hint" id="estimate"></p>
+    <p id="error" role="alert"></p>
+    <div class="buttons">
+      <button type="button" id="record" class="primary">Start recording</button>
+      <button type="button" id="continue" class="primary">Continue</button>
+      <button type="button" id="monitor">Watch live signal</button>
+      <button type="button" id="stop">Stop</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>Live signal</h2>
+      <label>Show <select id="quantity"><option value="velocity">Velocity</option><option value="value">Sensor value</option><option value="volts">Volts</option></select></label>
+      <label>Window <select id="window"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+    </div>
+    <div id="live"><p class="empty">Press “Watch live signal” to see the sensors without recording.</p></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Results</h2><label id="result-pick">Plot <select id="result-series"></select></label></div>
+    <div id="results"><p class="empty">Averages appear here after each point.</p></div>
+    <div class="scroll"><table id="result-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Files</h2>
+    <div class="scroll"><table id="files"></table></div>
+  </section>
+</div>
+</main>
+<datalist id="daq-models"></datalist><datalist id="daq-names"></datalist><datalist id="ports"></datalist>
+<div id="tooltip" hidden></div>
+<script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+import json
+import os
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path.cwd()
+os.environ["SIM_SPEED"] = "100"
+
+import h5py
+import numpy as np
+
+from webui.app.config import Config
+from webui.app.runner import Busy, Runner
+
+
+class Recording(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        os.chdir(self.dir.name)
+        os.symlink(ROOT / "sensors", "sensors")
+        self.runner = Runner()
+
+    def tearDown(self):
+        self.runner.stop()
+        if self.runner.thread:
+            self.runner.thread.join(10)
+        os.chdir(ROOT)
+        self.dir.cleanup()
+
+    def preset(self, name, **changes):
+        return Config(**{**json.loads((ROOT / "webui/presets" / f"{name}.json").read_text()), **changes})
+
+    def finish(self):
+        end = time.time() + 30
+        while self.runner.active and time.time() < end:
+            self.runner.proceed()
+            time.sleep(0.01)
+        return self.runner.status
+
+    def test_traverse_layout_matches_scripts(self):
+        config = self.preset("Wind tunnel flow speed (traverse)", points=[{"x": 0}, {"x": 2.5}])
+        self.runner.record(config)
+        status = self.finish()
+        self.assertEqual(status["state"], "done", status["message"])
+        with h5py.File(Path("output") / status["file"]) as f:
+            self.assertEqual(set(f), {"X-0_Y-0_Z-0", "X-2.5_Y-0_Z-0"})
+            group = f["X-2.5_Y-0_Z-0"]
+            self.assertEqual(group["pressure_1/raw_data"].shape, (400 * 30,))
+            self.assertEqual(group["pressure_1/Pressure in Pa"].shape, (400 * 30,))
+            velocity = group["Velocity in ms-1/Velocity in ms-1"][:]
+            self.assertAlmostEqual(velocity.mean(), status["results"][1]["channels"][0]["velocity"], places=6)
+            self.assertTrue(f.attrs["Simulated"])
+            self.assertEqual(f.attrs["Sampling Rate"], 400)
+
+    def test_operating_conditions_two_sensors_and_live_rate(self):
+        config = self.preset("Hot-wire calibration with pitot", live_rate=10)
+        self.runner.record(config)
+        status = self.finish()
+        self.assertEqual(status["state"], "done", status["message"])
+        self.assertEqual(len(self.runner.live.since(0, 0)["points"]), 10 * 10)
+        with h5py.File(Path("output") / status["file"]) as f:
+            self.assertEqual(len(f), 6)
+            self.assertEqual(set(f["Run-fans=6V"]), {"pressure_1", "hot-wire", "Velocity in ms-1"})
+            self.assertEqual(f["Run-fans=6V/hot-wire"].attrs["Overheat Ratio"], "1.6")
+
+    def test_sensor_voltage_limits_map_to_its_range(self):
+        from data_acquisition import Sensor
+        for path in (ROOT / "sensors").glob("*/*.json"):
+            with self.subTest(sensor=path.stem):
+                sensor = Sensor(path.parent.name, path.stem, "")
+                self.assertAlmostEqual(sensor.process_raw_data(sensor.U_min), sensor.range_min)
+                self.assertAlmostEqual(sensor.process_raw_data(sensor.U_max), sensor.range_max)
+
+    def test_live_view_averages_full_rate_data(self):
+        config = self.preset("Hot-wire calibration with pitot", live_rate=50)
+        from webui.app.storage import Converter
+        self.runner.live.start(config, Converter(config))
+        for block in np.array_split(np.tile(np.arange(100.0), (2, 1)), 7, axis=1):
+            self.runner.live.push(block)
+        points = self.runner.live.since(0, 0)["points"]
+        self.assertEqual([p[2][0][0] for p in points], [9.5, 29.5, 49.5, 69.5, 89.5])
+
+    def test_stop_before_first_point_leaves_no_file(self):
+        self.runner.record(self.preset("Hot-wire calibration with pitot"))
+        time.sleep(0.3)
+        with self.assertRaises(Busy):
+            self.runner.record(self.preset("Hot-wire calibration with pitot"))
+        self.runner.stop()
+        self.runner.thread.join(10)
+        self.assertEqual(self.runner.status["state"], "stopped")
+        self.assertEqual(list(Path("output").iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
