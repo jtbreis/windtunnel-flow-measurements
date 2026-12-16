@@ -10,6 +10,7 @@
 <body>
 <header>
   <h1>Wind tunnel measurements</h1>
+  <nav aria-label="Pages"><a href="#measure">Measure</a><a href="#record">Record calibration</a><a href="#calibration">Fit calibration</a><a href="#processing">Hot-wire velocity</a></nav>
   <fieldset class="switch" aria-label="Signal source">
     <label><input type="radio" name="mode" value="simulation" checked><span>Simulation</span></label>
     <label><input type="radio" name="mode" value="hardware"><span>Lab hardware</span></label>
@@ -17,8 +18,51 @@
   <p id="hardware" role="status"></p>
 </header>
 
-<main>
-<form id="setup" autocomplete="off" novalidate>
+<main id="page-measure" class="page">
+<form id="sweep" data-page="record" autocomplete="off" novalidate hidden>
+  <section>
+    <h2>Record a hot-wire calibration</h2>
+    <ol class="steps">
+      <li>Place the hot wire next to the pitot tube.</li>
+      <li>Choose the fan voltages and press Start calibration.</li>
+      <li>Set the fans when asked, let the flow settle, then press Continue.</li>
+      <li>Press Fit this calibration at the end.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Fan voltages</h2>
+    <div class="row">
+      <label>From (V) <input data-fans="from" type="number" min="0" step="any"></label>
+      <label>to <input data-fans="to" type="number" min="0" step="any"></label>
+      <label>step <input data-fans="step" type="number" min="0" step="any"></label>
+    </div>
+    <label class="check"><input data-fans="zero" type="checkbox"> Start with the fans off, to set the pressure zero</label>
+    <p class="hint" id="sweep-list"></p>
+  </section>
+
+  <section>
+    <h2>Recording</h2>
+    <label>Name <input data-sweep="name"></label>
+    <label>Comment <textarea data-sweep="comment" rows="2" placeholder="Probe, amplifier gain and offset, low-pass filter"></textarea></label>
+    <div class="row">
+      <label>Sampling rate (Hz) <input data-sweep="sampling_rate" type="number" min="1" step="1"></label>
+      <label>Time per point (s) <input data-sweep="sampling_time" type="number" min="0.1" step="0.1"></label>
+    </div>
+    <div class="row">
+      <label>Temperature (K) <input data-sweep="temperature" type="number" step="0.1"><small id="sweep-celsius"></small></label>
+      <label>Ambient pressure (Pa) <input data-sweep="ambient_pressure" type="number" step="1"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sensors</h2>
+    <div id="sweep-channels"></div>
+    <button type="button" id="sweep-reset">Back to defaults</button>
+  </section>
+</form>
+
+<form id="setup" data-page="measure" autocomplete="off" novalidate>
   <section class="presets">
     <label>Preset <select id="preset"></select></label>
     <button type="button" id="preset-save">Save as…</button>
@@ -56,8 +100,18 @@
   </section>
 
   <section>
+    <h2>What changes between recordings?</h2>
+    <div class="choices" role="radiogroup" aria-label="What changes between recordings?">
+      <label><input type="radio" name="run_type" value="fans"><span>Fan speed<small>I set the fan voltage</small></span></label>
+      <label><input type="radio" name="run_type" value="traverse"><span>Traverse position<small>The traverse moves the probe</small></span></label>
+      <label><input type="radio" name="run_type" value="positions"><span>Probe position by hand<small>I move the probe</small></span></label>
+      <label><input type="radio" name="run_type" value="conditions"><span>Something else, or one recording<small>I describe it in words</small></span></label>
+    </div>
+    <p class="hint" id="run-hint"></p>
+  </section>
+
+  <section data-run="traverse">
     <h2>Traverse</h2>
-    <label class="check"><input data-key="use_traverse" type="checkbox"> Use the traverse</label>
     <div id="traverse">
       <div class="row">
         <label>Axis <select data-key="traverse.axis"><option>X</option><option>Y</option><option>XY</option></select></label>
@@ -90,22 +144,27 @@
   </section>
 
   <section>
-    <h2>Measurement points <span id="point-count"></span></h2>
-    <div id="generator">
+    <h2><b id="points-title"></b> <span id="point-count"></span></h2>
+    <div data-run="traverse">
       <div class="row axis-x"><label>X from <input id="x0" type="number" value="0"></label><label>to <input id="x1" type="number" value="100"></label><label>step (mm) <input id="dx" type="number" value="10" min="0"></label></div>
       <div class="row axis-y"><label>Y from <input id="y0" type="number" value="0"></label><label>to <input id="y1" type="number" value="100"></label><label>step (mm) <input id="dy" type="number" value="10" min="0"></label></div>
     </div>
-    <div id="series" class="row">
+    <div data-run="positions">
+      <div class="row"><label>Text before <input id="before" value="X="></label><label>Text after <input id="after" value="mm"></label></div>
+      <div class="row"><label>Position from <input id="v0" type="number" step="any" value="0"></label><label>to <input id="v1" type="number" step="any" value="200"></label><label>step <input id="dv" type="number" step="any" value="50" min="0"></label></div>
+      <p class="hint" id="position-example"></p>
+    </div>
+    <div data-run="fans" class="row">
       <label>Fans from (V) <input id="f0" type="number" value="6"></label><label>to <input id="f1" type="number" value="11"></label><label>step <input id="df" type="number" value="1" min="0"></label>
     </div>
     <div class="buttons">
-      <button type="button" id="replace-points">Replace list</button>
-      <button type="button" id="append-points">Add to list</button>
+      <button type="button" id="replace-points" data-run="fans traverse positions">Replace list</button>
+      <button type="button" id="append-points" data-run="fans traverse positions">Add to list</button>
       <button type="button" id="add-point">Add one point</button>
       <button type="button" id="clear-points">Clear</button>
     </div>
     <div class="scroll"><table id="points"><thead></thead><tbody></tbody></table></div>
-    <label class="check"><input data-key="pause_each" type="checkbox"> Wait for me before each point</label>
+    <label class="check"><input data-key="pause_each" type="checkbox"> <span id="pause-text"></span></label>
   </section>
 </form>
 
@@ -132,16 +191,92 @@
     <div id="live"><p class="empty">Press “Watch live signal” to see the sensors without recording.</p></div>
   </section>
 
-  <section>
+  <section data-page="record" hidden>
+    <div class="head"><h2>Calibration so far</h2><button type="button" id="sweep-fit" class="primary" hidden>Fit this calibration</button></div>
+    <div id="sweep-charts"></div>
+    <div class="scroll"><table id="sweep-table"></table></div>
+  </section>
+
+  <section data-page="measure">
     <div class="head"><h2>Results</h2><label id="result-pick">Plot <select id="result-series"></select></label></div>
     <div id="results"><p class="empty">Averages appear here after each point.</p></div>
     <div class="scroll"><table id="result-table"></table></div>
   </section>
 
-  <section>
+  <section data-page="measure">
     <h2>Files</h2>
     <div class="scroll"><table id="files"></table></div>
   </section>
+</div>
+</main>
+
+<main id="page-calibration" class="page" hidden>
+<div>
+  <section>
+    <h2>Fit a calibration</h2>
+    <p class="hint">Choose a recording with a hot wire and a pitot tube at several fan speeds.</p>
+    <div class="buttons"><button type="button" id="cal-new">Record a new one</button></div>
+    <label>Recording <select id="cal-file"></select></label>
+    <div class="row">
+      <label>Hot wire <select id="cal-hotwire"></select></label>
+      <label>Pitot tube <select id="cal-reference"></select></label>
+    </div>
+    <label>Pressure sensor <select id="cal-sensor"></select></label>
+    <label>Pressure zero <select id="cal-zero"></select></label>
+    <div class="row">
+      <label>Curve <select id="cal-model"><option value="polynomial">Polynomial</option><option value="king">King’s law</option></select></label>
+      <label id="cal-degree-label">Degree <select id="cal-degree"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+    </div>
+    <p class="hint" id="cal-model-hint"></p>
+  </section>
+  <section>
+    <h2>Save</h2>
+    <label>Name <input id="cal-name" placeholder="Probe, signal and date"></label>
+    <div class="buttons"><button type="button" id="cal-save" class="primary" disabled>Save calibration</button></div>
+    <p id="cal-saved" class="hint" role="status"></p>
+  </section>
+  <section>
+    <h2>Saved calibrations</h2>
+    <div class="scroll"><table id="cal-list"></table></div>
+  </section>
+</div>
+<div>
+  <section>
+    <div class="head"><h2>Calibration curve</h2><span id="cal-busy" class="hint"></span></div>
+    <p class="problem" id="cal-error" role="alert"></p>
+    <ul class="warnings" id="cal-warnings"></ul>
+    <div id="cal-chart"></div>
+    <p id="cal-equation"></p>
+  </section>
+  <section>
+    <h2>Points</h2>
+    <p class="hint">Untick a point to leave it out. Points that reached a voltage limit start unticked.</p>
+    <div class="scroll tall"><table id="cal-points"></table></div>
+  </section>
+</div>
+</main>
+
+<main id="page-processing" class="page" hidden>
+<div>
+  <section>
+    <h2>Recording</h2>
+    <label>Recording <select id="pro-file"></select></label>
+    <label>Point <select id="pro-point"></select></label>
+    <label>Hot wire <select id="pro-hotwire"></select></label>
+    <label>Calibration <select id="pro-calibration"></select></label>
+    <p class="hint" id="pro-hint"></p>
+  </section>
+</div>
+<div>
+  <section>
+    <div class="head"><h2>Velocity</h2><span id="pro-busy" class="hint"></span></div>
+    <p class="problem" id="pro-error" role="alert"></p>
+    <ul class="warnings" id="pro-warnings"></ul>
+    <dl class="tiles" id="pro-stats"></dl>
+    <div id="pro-trace"></div>
+  </section>
+  <section data-result><h2>Distribution</h2><div id="pro-histogram"></div></section>
+  <section data-result><h2>Spectrum</h2><div id="pro-spectrum"></div></section>
 </div>
 </main>
 <datalist id="daq-models"></datalist><datalist id="daq-names"></datalist><datalist id="ports"></datalist>

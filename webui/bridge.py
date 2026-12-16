@@ -100,7 +100,7 @@ def health():
     except Exception as e:  # driver missing or not responding
         devices, error = [], str(e).strip().splitlines()[0]
     return {"service": "windtunnel-bridge", "devices": devices, "daq_error": error, "ports": [p.device for p in list_ports.comports()],
-            "last_error": state["last_error"]}
+            "last_error": state["last_error"], "voltage_limits": True}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -149,7 +149,8 @@ class Handler(BaseHTTPRequestHandler):
                 for c in body["channels"]:
                     task.ai_channels.add_ai_voltage_chan(
                         f"{body['device']}/{c['channel']}", name_to_assign_to_channel=c["name"],
-                        terminal_config=TerminalConfiguration[c["terminal_config"]])
+                        terminal_config=TerminalConfiguration[c["terminal_config"]],
+                        min_val=c["min_voltage"], max_val=c["max_voltage"])
                 if samples:
                     task.timing.cfg_samp_clk_timing(rate=rate, sample_mode=AcquisitionType.FINITE,
                                                     samps_per_chan=samples)

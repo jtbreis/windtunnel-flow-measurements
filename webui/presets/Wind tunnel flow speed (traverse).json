@@ -14,13 +14,15 @@
       "name": "pressure_1",
       "channel": "ai0",
       "type": "pressure",
-      "sensor": "PX653-0p1D5V",
+      "sensor": "CX4-CXLdp",
+      "min_voltage": 0,
+      "max_voltage": 10,
       "serialnumber": "X12420046",
       "terminal_config": "RSE",
       "velocity": true
     }
   ],
-  "use_traverse": true,
+  "run_type": "traverse",
   "traverse": {
     "axis": "X",
     "port": "COM6",

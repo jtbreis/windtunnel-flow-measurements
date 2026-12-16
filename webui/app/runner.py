@@ -36,7 +36,7 @@ class Live:
             self.points = deque(maxlen=60 * config.live_rate)
             self.seq = self.count = 0
             self.rest = np.empty((len(config.channels), 0))
-            self.channels = [{"name": c.name, "unit": converter.unit(i), "velocity": c.velocity}
+            self.channels = [{"name": c.name, "unit": converter.unit(i), "velocity": converter.has_velocity(i)}
                              for i, c in enumerate(config.channels)]
 
     def push(self, block):
@@ -51,7 +51,7 @@ class Live:
                 row = []
                 for i, volts in enumerate(means[:, k]):
                     u = self.converter.velocity(i, volts)
-                    row.append([float(volts), float(self.converter.value(i, volts)), None if u is None else float(u)])
+                    row.append([float(volts), float(self.converter.value(i, volts)), None if u is None or not np.isfinite(u) else float(u)])
                 self.points.append((self.seq, round(self.count / self.rate, 4), row))
 
     def since(self, session, seq):
@@ -121,7 +121,7 @@ class Runner:
     def record(self, config):
         config.check_points()
         self._start("record", config, self._record, results=[], total=len(config.points), index=0, file=None,
-                    use_traverse=config.use_traverse, axis=config.traverse.axis, progress=0)
+                    run_type=config.run_type, use_traverse=config.use_traverse, axis=config.traverse.axis, progress=0)
 
     def monitor(self, config):
         self._start("monitor", config, self._monitor)
@@ -178,8 +178,11 @@ class Runner:
                 self.live.start(config, converter)
                 if config.pause_each:
                     self.continue_event.clear()
-                    self.update(state="waiting", message=f"Set the wind tunnel to {point.label}, then press Continue"
-                                if not config.use_traverse else f"At {where}. Press Continue to record")
+                    self.update(state="waiting", message={
+                        "fans": f"Set the fans to {point.label.removeprefix('fans=').removesuffix('V')} V, then press Continue",
+                        "traverse": f"At {where}. Press Continue to record",
+                        "positions": f"Move the probe to {where}, then press Continue",
+                        "conditions": f"Set up “{where}”, then press Continue"}[config.run_type])
                     self._watch(config, device, self.continue_event)
                     self.live.start(config, converter)
                 if config.use_traverse and t.settle_time:

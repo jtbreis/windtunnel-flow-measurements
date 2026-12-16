@@ -54,7 +54,7 @@ class Recording(unittest.TestCase):
             self.assertTrue(f.attrs["Simulated"])
             self.assertEqual(f.attrs["Sampling Rate"], 400)
 
-    def test_operating_conditions_two_sensors_and_live_rate(self):
+    def test_operating_conditions_three_channels_and_live_rate(self):
         config = self.preset("Hot-wire calibration with pitot", live_rate=10)
         self.runner.record(config)
         status = self.finish()
@@ -62,8 +62,50 @@ class Recording(unittest.TestCase):
         self.assertEqual(len(self.runner.live.since(0, 0)["points"]), 10 * 10)
         with h5py.File(Path("output") / status["file"]) as f:
             self.assertEqual(len(f), 6)
-            self.assertEqual(set(f["Run-fans=6V"]), {"pressure_1", "hot-wire", "Velocity in ms-1"})
+            self.assertEqual(set(f["Run-fans=6V"]), {"pressure_1", "hot-wire", "hot-wire-unamplified", "Velocity in ms-1"})
             self.assertEqual(f["Run-fans=6V/hot-wire"].attrs["Overheat Ratio"], "1.6")
+
+    def test_voltage_limits(self):
+        config = self.preset("Hot-wire calibration with pitot")
+        self.assertEqual((config.channels[1].min_voltage, config.channels[1].max_voltage), (-5, 5))
+        channels = [c.model_dump() for c in config.channels]
+        channels[0].update(min_voltage=0, max_voltage=1.5)
+        self.runner.record(self.preset("Hot-wire calibration with pitot", channels=channels))
+        status = self.finish()
+        self.assertEqual(status["state"], "done", status["message"])
+        self.assertEqual([c["at_limit"] for c in status["results"][-1]["channels"]], [True, False, False])
+        with h5py.File(Path("output") / status["file"]) as f:
+            pressure = f["Run-fans=11V/pressure_1"]
+            self.assertEqual(pressure.attrs["Maximum Voltage"], 1.5)
+            self.assertLessEqual(pressure["raw_data"][:].max(), 1.5)
+        for low, high in ((2, 1), (1, 1), (-11, 5), (0, 11)):
+            with self.subTest(low=low, high=high), self.assertRaises(ValueError):
+                channels[0].update(min_voltage=low, max_voltage=high)
+                self.preset("Hot-wire calibration with pitot", channels=channels)
+
+    def test_each_channel_keeps_its_own_range(self):
+        channels = [c.model_dump() for c in self.preset("Hot-wire calibration with pitot").channels]
+        ranges = [(0, 5), (-10, 10), (-2, 2)]
+        for channel, (low, high) in zip(channels, ranges):
+            channel.update(min_voltage=low, max_voltage=high)
+        self.runner.record(self.preset("Hot-wire calibration with pitot", channels=channels))
+        status = self.finish()
+        self.assertEqual(status["state"], "done", status["message"])
+        with h5py.File(Path("output") / status["file"]) as f:
+            stored = [f["Run-fans=6V"][c["name"]].attrs for c in channels]
+            self.assertEqual([(a["Minimum Voltage"], a["Maximum Voltage"]) for a in stored], ranges)
+
+    def test_outdated_bridge_is_refused(self):
+        from unittest.mock import Mock, patch
+        from webui.app.devices import Bridge, DeviceError
+        for extra, ok in (({}, False), ({"voltage_limits": True}, True)):
+            body = {"service": "windtunnel-bridge", **extra}
+            reply = Mock(text=json.dumps(body), json=lambda: body)
+            with patch.object(Bridge, "_call", return_value=reply):
+                if ok:
+                    self.assertEqual(Bridge().health(), body)
+                else:
+                    self.assertRaises(DeviceError, Bridge().health)
 
     def test_sensor_voltage_limits_map_to_its_range(self):
         from data_acquisition import Sensor
@@ -77,7 +119,7 @@ class Recording(unittest.TestCase):
         config = self.preset("Hot-wire calibration with pitot", live_rate=50)
         from webui.app.storage import Converter
         self.runner.live.start(config, Converter(config))
-        for block in np.array_split(np.tile(np.arange(100.0), (2, 1)), 7, axis=1):
+        for block in np.array_split(np.tile(np.arange(100.0), (len(config.channels), 1)), 7, axis=1):
             self.runner.live.push(block)
         points = self.runner.live.since(0, 0)["points"]
         self.assertEqual([p[2][0][0] for p in points], [9.5, 29.5, 49.5, 69.5, 89.5])

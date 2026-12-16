@@ -14,7 +14,9 @@
       "name": "pressure_1",
       "channel": "ai0",
       "type": "pressure",
-      "sensor": "PX653-0p1D5V",
+      "sensor": "CX4-CXLdp",
+      "min_voltage": 0,
+      "max_voltage": 10,
       "serialnumber": "X12420046",
       "terminal_config": "RSE",
       "velocity": true
@@ -29,9 +31,22 @@
       "velocity": false,
       "overheat_ratio": "1.6",
       "measurement_resistance": "6.5"
+    },
+    {
+      "name": "hot-wire-unamplified",
+      "channel": "ai2",
+      "type": "hotwire",
+      "sensor": "AN1005",
+      "serialnumber": "XXXXXXXXX",
+      "terminal_config": "RSE",
+      "min_voltage": -5,
+      "max_voltage": 5,
+      "velocity": false,
+      "overheat_ratio": "1.6",
+      "measurement_resistance": "6.5"
     }
   ],
-  "use_traverse": false,
+  "run_type": "fans",
   "traverse": {
     "axis": "X",
     "port": "COM6",

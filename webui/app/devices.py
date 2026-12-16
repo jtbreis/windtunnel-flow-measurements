@@ -41,7 +41,11 @@ class Bridge:
         if '"windtunnel-bridge"' not in r.text:
             raise DeviceError(f"Another program is answering at {BRIDGE_URL}. "
                               "Start webui/bridge.py with a different --port and set BRIDGE_URL to match.")
-        return r.json()
+        health = r.json()
+        if not health.get("voltage_limits"):  # an older bridge would silently ignore them
+            raise DeviceError("The hardware bridge is out of date and would ignore the voltage limits. "
+                              "Stop webui/bridge.py on the lab computer and start it again.")
+        return health
 
     def set_condition(self, point):
         pass
@@ -50,7 +54,8 @@ class Bridge:
         """Yield (channels, n) blocks of volts. samples=None runs until the caller stops iterating."""
         n_ch = len(config.channels)
         body = {"device": config.daqmx_device, "rate": config.sampling_rate, "samples": samples,
-                "channels": [c.model_dump(include={"name", "channel", "terminal_config"}) for c in config.channels]}
+                "channels": [c.model_dump(include={"name", "channel", "terminal_config", "min_voltage", "max_voltage"})
+                             for c in config.channels]}
         got, rest = 0, b""
         with self._call("/acquire", body, timeout=30, stream=True) as r:
             try:
@@ -114,7 +119,7 @@ class Simulator:
             delay = start + done / rate / self.speed - time.monotonic()
             if delay > 0:
                 time.sleep(delay)
-            yield np.array(out)
+            yield np.array([np.clip(volts, c.min_voltage, c.max_voltage) for c, volts in zip(config.channels, out)])
 
     def traverse(self, action, settings, x=0.0, y=0.0):
         target = {"X": x if "X" in settings.axis else self.position["X"],

@@ -7,7 +7,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .config import DAQ_DEVICES, OUTPUT, PRESETS, TRAVEL_MM, Config, list_sensors, preset_path
+from . import hotwire
+from .config import (DAQ_DEVICES, DAQ_RANGES, OUTPUT, PRESETS, TRAVEL_MM, Config, calibration_path, list_sensors,
+                     preset_path)
 from .devices import DEVICES, DeviceError
 from .runner import Busy, Runner
 
@@ -38,7 +40,7 @@ async def busy(_, e):
 
 @app.get("/api/options")
 def options():
-    return {"sensors": list_sensors(), "daq_devices": DAQ_DEVICES, "travel_mm": TRAVEL_MM}
+    return {"sensors": list_sensors(), "daq_devices": DAQ_DEVICES, "daq_ranges": DAQ_RANGES, "travel_mm": TRAVEL_MM}
 
 
 @app.get("/api/hardware")
@@ -112,6 +114,37 @@ def save_preset(name: str, config: Config):
 def delete_preset(name: str):
     preset_path(name).unlink(missing_ok=True)
     return {"deleted": name}
+
+
+@app.get("/api/recordings")
+def recordings():
+    return hotwire.list_recordings(skip=runner.status.get("file") if runner.active else None)
+
+
+@app.post("/api/calibration-fit")
+def calibration_fit(request: hotwire.FitRequest):
+    return hotwire.fit(request)
+
+
+@app.get("/api/calibrations")
+def calibrations():
+    return hotwire.list_calibrations()
+
+
+@app.put("/api/calibrations/{name}")
+def save_calibration(name: str, request: hotwire.FitRequest):
+    return hotwire.save_calibration(name, request)
+
+
+@app.delete("/api/calibrations/{name}")
+def delete_calibration(name: str):
+    calibration_path(name).unlink(missing_ok=True)
+    return {"deleted": name}
+
+
+@app.get("/api/process")
+def process(file: str, point: str, hotwire_channel: str, calibration: str):
+    return hotwire.process(file, point, hotwire_channel, calibration)
 
 
 @app.get("/api/files")
