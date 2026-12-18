@@ -27,6 +27,7 @@ class Live:
         self.lock = threading.Lock()
         self.session = 0
         self.points, self.channels = deque(), []
+        self.recording = False  # marks the points that go into the file
 
     def start(self, config, converter):
         with self.lock:
@@ -52,7 +53,7 @@ class Live:
                 for i, volts in enumerate(means[:, k]):
                     u = self.converter.velocity(i, volts)
                     row.append([float(volts), float(self.converter.value(i, volts)), None if u is None or not np.isfinite(u) else float(u)])
-                self.points.append((self.seq, round(self.count / self.rate, 4), row))
+                self.points.append((self.seq, round(self.count / self.rate, 4), row, self.recording))
 
     def since(self, session, seq):
         with self.lock:
@@ -147,18 +148,22 @@ class Runner:
 
     def _acquire(self, config, device):
         blocks, got = [], 0
-        for block in device.stream(config, config.samples):
-            self._check_stop()
-            blocks.append(block)
-            got += block.shape[1]
-            self.live.push(block)
-            self.update(progress=got / config.samples)
+        self.live.recording = True
+        try:
+            for block in device.stream(config, config.samples):
+                self._check_stop()
+                blocks.append(block)
+                got += block.shape[1]
+                self.live.push(block)
+                self.update(progress=got / config.samples)
+        finally:
+            self.live.recording = False
         return np.concatenate(blocks, axis=1)
 
     def _record(self, config, device):
         converter = Converter(config)
         file, t = RunFile(config, converter), config.traverse
-        self.update(file=file.path.name)
+        self.update(file=file.path.name, point_time=config.sampling_time)
         try:
             if config.use_traverse and t.home_first:
                 self.update(state="moving", message="Homing traverse")
@@ -191,12 +196,14 @@ class Runner:
                         raise Stopped
                 self.update(state="recording", message=f"Recording {where}")
                 data = self._acquire(config, device)
+                self.update(state="saving", message=f"Saving {where}. Wait before changing anything")
                 file.write(point, position, data)
                 self.update(results=self.status["results"] + [{
                     "label": point.label, "x": position and position["X"], "y": position and position["Y"],
                     "time": time.time(), "channels": converter.summary(data)}])
             return f"Finished. {len(config.points)} point(s) saved."
         finally:
+            self.update(state="saving", message="Saving the file")
             file.close()
             if not file.points:
                 self.update(file=None)

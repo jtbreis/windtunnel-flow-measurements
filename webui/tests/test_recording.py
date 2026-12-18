@@ -123,6 +123,7 @@ class Recording(unittest.TestCase):
             self.runner.live.push(block)
         points = self.runner.live.since(0, 0)["points"]
         self.assertEqual([p[2][0][0] for p in points], [9.5, 29.5, 49.5, 69.5, 89.5])
+        self.assertFalse(any(p[3] for p in points))  # not recording
 
     def test_stop_before_first_point_leaves_no_file(self):
         self.runner.record(self.preset("Hot-wire calibration with pitot"))

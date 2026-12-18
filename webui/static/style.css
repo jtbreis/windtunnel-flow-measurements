@@ -9,6 +9,9 @@
   --accent: light-dark(#17595c, #7cc4c6);
   --on-accent: light-dark(#fff, #0b1c1d);
   --critical: light-dark(#b82627, #f08283);
+  --rec-bg: light-dark(#fdecec, #3a1414);
+  --saving: light-dark(#9a6700, #d29922);
+  --save-bg: light-dark(#fff6e0, #33280f);
   --s0: light-dark(#257de0, #338ced);
   --s1: light-dark(#f47230, #e76624);
   --s2: light-dark(#00b894, #00a888);
@@ -79,8 +82,17 @@ a { color: var(--accent); }
 .status { display: flex; align-items: center; gap: 12px; min-height: 32px; }
 #message { font-size: 17px; font-weight: 600; }
 #badge { flex: none; padding: 2px 8px; border: 1px solid currentColor; border-radius: 4px; font-size: 12px; color: var(--muted); }
-#badge.recording { color: var(--critical); }
-#badge.recording::before { content: "● "; }
+/* recording must be impossible to miss: the whole box turns red */
+.control { transition: background .2s, border-color .2s; }
+.control.recording { background: var(--rec-bg); border: 2px solid var(--critical); }
+.control.saving { background: var(--save-bg); border: 2px solid var(--saving); }
+.control.recording #badge, .control.saving #badge { font-size: 16px; font-weight: 700; padding: 4px 12px; border: 0; color: #fff; }
+.control.recording #badge { background: var(--critical); }
+.control.saving #badge { background: var(--saving); }
+.control.recording #badge::before { content: "●"; display: inline-block; margin-right: 6px; animation: blink 1s steps(2, start) infinite; }
+.control.saving #badge::before { content: "⏳ "; }
+@keyframes blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .control.recording #badge::before { animation: none; } }
 progress { width: 100%; height: 6px; margin: 10px 0 6px; accent-color: var(--accent); }
 #error { color: var(--critical); margin: 6px 0; white-space: pre-line; }
 #error:empty, .hint:empty { display: none; }
@@ -103,6 +115,8 @@ svg .trace { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: rou
 svg .dot { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
 svg .std { stroke: var(--c); stroke-width: 1.5; opacity: .5; }
 svg .cross { stroke: var(--muted); }
+svg rect.rec { fill: var(--critical); fill-opacity: .1; }
+svg text.rec { fill: var(--critical); font-size: 11px; font-weight: 600; }
 #tooltip { position: fixed; z-index: 9; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 5px 9px; font-size: 13px; box-shadow: 0 2px 8px #0003; }
 #tooltip b { display: block; }
 @media (max-width: 960px) { .page { grid-template-columns: minmax(0, 1fr); padding: 12px; } #run { order: -1; } }

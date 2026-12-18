@@ -327,7 +327,7 @@ function drawSweep() {
 
 /* ---------- charts ---------- */
 /** points: [{x, y, std?, title}]. Returns an SVG line chart with a crosshair and tooltip. */
-function chart(box, points, { unit, color, height, dots, x0, x1, xLabel, names, minSpan = 0 }) {
+function chart(box, points, { unit, color, height, dots, x0, x1, xLabel, names, minSpan = 0, bands = [] }) {
   points = points.filter(p => p.y != null); // a hot wire outside its calibration has no velocity
   if (!points.length) {
     box.replaceChildren(el("p", { className: "empty" }, "No velocity: the voltage is outside the calibration."));
@@ -341,6 +341,12 @@ function chart(box, points, { unit, color, height, dots, x0, x1, xLabel, names, 
   const X = v => left + (v - x0) / (x1 - x0) * (width - left - right);
   const Y = v => top + (hi - v) / (hi - lo) * (height - top - bottom);
   const svg = el("svg", { height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `${unit} chart`, style: `--c: var(--s${color % 8})` });
+  // stretches of time that go into the file
+  for (const [a, b] of bands) {
+    const l = X(Math.max(a, x0)), r = X(Math.min(b, x1));
+    if (r > l) svg.append(el("rect", { class: "rec", x: l, y: top, width: r - l, height: height - top - bottom }),
+      el("text", { class: "rec", x: l + 4, y: top + 12 }, "● Recorded"));
+  }
   const ty = ticks(lo, hi, height > 150 ? 5 : 3);
   for (const v of ty.out) svg.append(el("line", { class: "grid", x1: left, x2: width - right, y1: Y(v), y2: Y(v) }),
     el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end" }, v.toFixed(ty.digits)));
@@ -387,6 +393,9 @@ function drawLive() {
   const box = $("#live"), wanted = $("#quantity").value, span = Number($("#window").value);
   const end = live.points.at(-1)[1], shown = live.points.filter(p => p[1] >= end - span);
   const key = live.channels.map(c => c.name).join("/");
+  const bands = [];
+  for (const p of shown) if (p[3]) { if (bands.at(-1)?.open) bands.at(-1)[1] = p[1]; else bands.push(Object.assign([p[1], p[1]], { open: true })); }
+    else if (bands.at(-1)) bands.at(-1).open = false;
   if (box.dataset.key !== key || !$(".panel", box)) {
     box.dataset.key = key;
     box.replaceChildren(...live.channels.map((c, i) => el("div", { className: "panel", style: `--c: var(--s${i})` },
@@ -400,7 +409,7 @@ function drawLive() {
     $(".value", panel).replaceChildren(fmt(recent.length ? recent.reduce((s, p) => s + p[2][i][index], 0) / recent.length : null, 2), el("small", {}, ` ${unit}`));
     if (panel.matches(":hover") && !$("#tooltip").hidden) return; // hold still while being read
     chart($(".plot", panel), shown.map(p => ({ x: p[1], y: p[2][i][index], title: `${p[1].toFixed(2)} s` })),
-      { unit, color: i, height: 130, x0: Math.max(0, end - span), x1: Math.max(span, end), minSpan: 0.02 });
+      { unit, color: i, height: 130, x0: Math.max(0, end - span), x1: Math.max(span, end), minSpan: 0.02, bands });
   });
 }
 
@@ -438,7 +447,7 @@ function drawResults() {
 }
 
 const BADGES = { idle: "Ready", starting: "Starting", moving: "Moving", waiting: "Waiting for you", settling: "Settling",
-  recording: "Recording", monitoring: "Live", done: "Done", stopped: "Stopped", error: "Error" };
+  recording: "Recording", saving: "Saving", monitoring: "Live, not recording", done: "Done", stopped: "Stopped", error: "Error" };
 
 function applyStatus(next) {
   const before = status;
@@ -446,7 +455,11 @@ function applyStatus(next) {
   const recording = status.active && status.job === "record", monitoring = status.active && status.job === "monitor";
   $("#badge").textContent = BADGES[status.state] + (status.active && status.mode === "simulation" ? ", simulated" : "");
   $("#badge").className = status.state;
-  $("#message").textContent = status.message;
+  const busy = status.active && ["recording", "saving"].includes(status.state);
+  $("#run .control").className = "control" + (busy ? " " + status.state : "");
+  const seconds = status.state === "recording" && status.point_time ? ` · ${Math.floor(status.progress * status.point_time)} of ${status.point_time} s` : "";
+  $("#message").textContent = status.message + seconds;
+  document.title = (busy ? (status.state === "recording" ? "● Recording · " : "Saving · ") : "") + "Wind tunnel measurements";
   $("#progress").hidden = status.job !== "record";
   $("#progress").value = !status.total ? 0 : status.state === "done" ? 1 : (status.results.length + (status.state === "recording" ? status.progress % 1 : 0)) / status.total;
   $("#record").hidden = recording;
